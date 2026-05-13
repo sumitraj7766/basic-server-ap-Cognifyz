@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User App</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+        }
+
+        .hero {
+            color: white;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand">My App</span>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>User Management System</h1>
+</div>
+
+<!-- FORM -->
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="form-card">
+
+                <form id="form">
+                    <input class="form-control mb-2" id="name" placeholder="Name">
+                    <input class="form-control mb-2" id="email" placeholder="Email">
+                    <input class="form-control mb-2" id="age" placeholder="Age">
+
+                    <button class="btn btn-primary w-100">Add User</button>
+                </form>
+
+                <p id="msg" class="mt-2"></p>
+
+                <hr>
+
+                <h5>Users</h5>
+                <ul id="userList" class="list-group"></ul>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+// ===============================
+// CREATE USER
+// ===============================
+document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const age = document.getElementById("age").value;
+
+    const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, age })
+    });
+
+    const data = await res.json();
+
+    document.getElementById("msg").innerText = "User Added!";
+    document.getElementById("form").reset();
+
+    loadUsers();
+});
+
+
+// ===============================
+// LOAD USERS
+// ===============================
+async function loadUsers() {
+    const res = await fetch('/api/users');
+    const users = await res.json();
+
+    const list = document.getElementById("userList");
+    list.innerHTML = "";
+
+    users.forEach(user => {
+        const li = document.createElement("li");
+        li.className = "list-group-item d-flex justify-content-between align-items-center";
+
+        li.innerHTML = `
+            <span>${user.name} - ${user.email}</span>
+        `;
+
+        const btn = document.createElement("button");
+        btn.innerText = "Delete";
+        btn.className = "btn btn-danger btn-sm";
+
+        // ===============================
+        // DELETE FIXED
+        // ===============================
+        btn.onclick = async () => {
+            console.log("Deleting ID:", user.id);
+
+            await fetch(`/api/users/${user.id}`, {
+                method: 'DELETE'
+            });
+
+            loadUsers(); // refresh UI
+        };
+
+        li.appendChild(btn);
+        list.appendChild(li);
+    });
+}
+
+// INIT
+window.onload = loadUsers;
+
+</script>
+
+</body>
+</html>
